@@ -24,14 +24,27 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "600.0.0-latest"),
+        .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.0"),
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
         // Macro implementation that performs the source transformation of a macro.
+        .target(
+            name: "InformationStringKey"
+        ),
+        .macro(
+            name: "ToInformationStringKeyMacros",
+            dependencies: [
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax")
+            ]
+        ),
         .macro(
             name: "InformationMacros",
             dependencies: [
+                "InformationStringKey",
+                "ToInformationStringKeyMacros",
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax")
             ]
@@ -40,6 +53,7 @@ let package = Package(
         .target(
             name: "Information",
             dependencies: [
+                "InformationStringKey",
                 "InformationMacros"
             ]
         ),
@@ -47,6 +61,8 @@ let package = Package(
         .testTarget(
             name: "InformationTests",
             dependencies: [
+                "Information",
+                "InformationStringKey",
                 "InformationMacros",
                 .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax"),
             ]

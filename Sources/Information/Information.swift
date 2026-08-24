@@ -1,8 +1,8 @@
 // The Swift Programming Language
 // https://docs.swift.org/swift-book
 
-//import InformationStringKey
+import InformationStringKey
 
 @attached(accessor, names: named(get))
-public macro Information(_ key: InformationStringKey) =
+public macro Information<Scope>(_ key: InformationStringKey<Scope>) =
   #externalMacro(module: "InformationMacros", type: "InformationMacro")

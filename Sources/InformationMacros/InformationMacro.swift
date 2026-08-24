@@ -3,7 +3,7 @@ import Foundation
 import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
-
+import InformationStringKey
 
 public struct InformationMacro: AccessorMacro {
     public static func expansion<
@@ -40,7 +40,7 @@ public struct InformationMacro: AccessorMacro {
         }
         
         var variableType: String = ""
-        
+
         for token in types.tokens(viewMode: .all) {
             switch token.tokenKind {
             case .identifier(let identifier):
@@ -49,37 +49,38 @@ public struct InformationMacro: AccessorMacro {
                 break
             }
         }
-        
+
         guard variableType != "" else {
             throw InformationMacroError.unknownType
         }
-        
+
         // Determine if variables are initialized
         for binding in variableDecl.bindings {
             if binding.initializer != nil {
                 throw InformationMacroError.uninitializable
             }
         }
-        // Verify whether the corresponding value exists for the Key
-//        if value.description.hasPrefix("\"") && value.description.hasSuffix("\"") {
-//            var text = value.description
-//            
-//            text.removeLast()
-//            text.removeFirst()
-//            
-//            guard let _ = Bundle.main.infoDictionary?[text] else {
-//                throw InformationMacroError.unknown(message: text)
-//            }
-//        }
-        
-        
-        
+
+        // Known keys are validated against their documented value type
+        guard InformationKeyValidator.validate(
+            keyExpression: value,
+            declaredType: types,
+            in: context
+        ) else {
+            return []
+        }
+
+        // Optional types use the non-crashing accessor so missing keys return nil
+        let isOptional = types.is(OptionalTypeSyntax.self)
+            || types.as(IdentifierTypeSyntax.self)?.name.text == "Optional"
+
+        let methodName = isOptional ? "getValueIfPresent" : "getValue"
+
         // get clause to be inserted
         let getAccessor: AccessorDeclSyntax =
               """
               get {
-              let key: InformationStringKey = \(raw: value.description)
-              return Bundle.main.infoDictionary?[key.key] as! \(raw: variableType)
+              return InformationValueManager.shared.\(raw: methodName)(key: \(raw: value.description))
               }
               """
         

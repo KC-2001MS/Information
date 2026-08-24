@@ -4,5 +4,33 @@
 <dict>
 	<key>Test</key>
 	<string>test</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>example.com</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>dev.iroiro.sample</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>information-sample</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
