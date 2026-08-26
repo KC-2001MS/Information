@@ -36,6 +36,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "InformationTests"
                BuildableName = "InformationTests"
+               BlueprintName = "InformationTests"
                ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>
